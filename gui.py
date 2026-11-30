@@ -5,6 +5,14 @@ from algorithms.bfs import bfs
 
 pygame.init()
 
+title_font = pygame.font.SysFont("Arial", 45, bold=True)
+stats_title_font = pygame.font.SysFont("Arial", 28, bold=True)
+font = pygame.font.SysFont("Arial", 23)
+button_font = pygame.font.SysFont("Arial", 25, bold=True)
+legend_font = pygame.font.SysFont("Arial", 23, bold=True)
+legend_small_font = pygame.font.SysFont("Arial", 20)
+message_font = pygame.font.SysFont("Arial", 25, bold=True)
+
 WIDTH = 1000
 HEIGHT = 700
 
@@ -21,6 +29,25 @@ maze = [
     [0, 1, 1, 1, 0],
     [0, 0, 0, 0, "G"]
 ]
+
+bfs_path = []
+dfs_path = []
+bfs_visited = 0
+dfs_visited = 0
+bfs_time = 0
+dfs_time = 0
+current_algorithm = ""
+
+def validate_maze(maze):
+    if len(maze) != ROWS:
+        raise ValueError("Maze rows do not match ROWS")
+
+    for row in maze:
+        if len(row) != COLS:
+            raise ValueError("Maze columns do not match COLS")
+
+
+validate_maze(maze)
 
 start = None
 goal = None
@@ -80,8 +107,6 @@ def draw_grid():
                 1
             )
 
-bfs_path = []
-
 def run_bfs():
     global bfs_path, dfs_path, bfs_visited, bfs_time, current_algorithm
 
@@ -99,14 +124,6 @@ def run_bfs():
     
     print("BFS Path:", bfs_path)
     print("BFS Visited:", bfs_visited)
-
-dfs_path = []
-bfs_visited = 0
-dfs_visited = 0
-bfs_time = 0
-dfs_time = 0
-current_algorithm = ""
-
 
 def run_dfs():
     global bfs_path, dfs_path, dfs_visited, dfs_time, current_algorithm
@@ -142,9 +159,7 @@ def draw_button():
         border_radius=12
     )
 
-    font = pygame.font.SysFont("Arial", 25, bold=True)
-
-    text = font.render("Run BFS", True, (255, 255, 255))
+    text = button_font.render("Run BFS", True, (255, 255, 255))
 
     text_rect = text.get_rect(center=bfs_button.center)
 
@@ -166,9 +181,7 @@ def draw_dfs_button():
         border_radius=12
     )
 
-    font = pygame.font.SysFont("Arial", 25, bold=True)
-
-    text = font.render("Run DFS", True, (255, 255, 255))
+    text = button_font.render("Run DFS", True, (255, 255, 255))
 
     text_rect = text.get_rect(center=dfs_button.center)
 
@@ -176,10 +189,7 @@ def draw_dfs_button():
 
 def draw_statistics():
 
-    title_font = pygame.font.SysFont("Arial", 28, bold=True)
-    font = pygame.font.SysFont("Arial", 23)
-
-    title = title_font.render("ALGORITHM STATISTICS", True, (56, 189, 248))
+    title = stats_title_font.render("ALGORITHM STATISTICS", True, (56, 189, 248))
     screen.blit(title, (665, 175))
     
     if current_algorithm == "BFS":
@@ -195,9 +205,7 @@ def draw_statistics():
     else:
         return
     
-    if current_algorithm == "BFS" and not bfs_path or current_algorithm == "DFS" and not dfs_path:
-
-        message_font = pygame.font.SysFont("Arial", 25, bold=True)
+    if (current_algorithm == "BFS" and not bfs_path) or (current_algorithm == "DFS" and not dfs_path):
 
         message = message_font.render (
             "No Path Found!",
@@ -253,18 +261,13 @@ def draw_statistics():
 
 def draw_title():
 
-    font = pygame.font.SysFont("Arial", 45, bold=True)
-
-    title = font.render("AI MAZE SOLVER", True, (248, 250, 252))
+    title = title_font.render("AI MAZE SOLVER", True, (248, 250, 252))
 
     screen.blit(title, (650, 100))
 
 def draw_legend():
 
-    font = pygame.font.SysFont("Arial", 23, bold=True)
-    small_font = pygame.font.SysFont("Arial", 20)
-
-    title = font.render("COLOR LEGEND", True, (248, 250, 252))
+    title = legend_font.render("COLOR LEGEND", True, (248, 250, 252))
     screen.blit(title, (650, 520))
 
     legend_items = [
@@ -290,7 +293,7 @@ def draw_legend():
 
         pygame.draw.rect(screen, color, (x, y, 20, 20))
 
-        text = small_font.render(name, True, (226, 232, 240))
+        text = legend_small_font.render(name, True, (226, 232, 240))
 
         screen.blit(text, (x + 30, y))
 
@@ -303,6 +306,7 @@ def draw_panel():
         border_radius=20
     )
 
+clock = pygame.time.Clock()
 running = True
 
 while running:
@@ -330,5 +334,6 @@ while running:
     draw_title()
     draw_legend()
     pygame.display.update()
-
+    clock.tick(60)
+    
 pygame.quit()

@@ -9,21 +9,23 @@ maze = [
     [0, 0, 0, 0, "G"]
 ]
 
-start = None
-goal = None
+def find_marker(maze, marker):
+    for i, row in enumerate(maze):
+        for j, value in enumerate(row):
+            if value == marker:
+                return i, j
 
-for i in range(len(maze)):
-    for j in range(len(maze[i])):
-
-        if maze[i][j] == "S":
-            start = (i, j)
-
-        if maze[i][j] == "G":
-            goal = (i, j)
+    return None
 
 
-bfs_path = bfs(maze, start, goal)
-dfs_path = dfs(maze, start, goal)
+start = find_marker(maze, "S")
+goal = find_marker(maze, "G")
+
+if start is None or goal is None:
+    raise ValueError("Maze must contain both Start (S) and Goal (G)")
+
+bfs_path, bfs_visited = bfs(maze, start, goal)
+dfs_path, dfs_visited = dfs(maze, start, goal)
 
 print("BFS Path:", bfs_path)
 print("DFS Path:", dfs_path)

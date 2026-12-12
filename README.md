@@ -1,2 +1,8 @@
 # AI-Maze-Solver
-Maze Pathfinder: a Python game where the user creates or randomizes a maze, picks an algorithm (BFS, DFS, A* and more), and watches the character find the path to the goal.
+Draw or randomize a maze, then watch BFS, DFS, Greedy and A* explore it and a character walk the path.
+
+    pip install pygame
+    python gui.py     # game
+    python main.py    # text comparison
+
+Controls: click/drag walls, S/G move start/goal, C compare all, R new maze, [ ] size, Up/Down speed.

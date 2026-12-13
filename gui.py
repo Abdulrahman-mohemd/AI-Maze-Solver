@@ -1,339 +1,190 @@
-import pygame
 import time
-from algorithms.dfs import dfs
-from algorithms.bfs import bfs
 
-pygame.init()
-
-title_font = pygame.font.SysFont("Arial", 45, bold=True)
-stats_title_font = pygame.font.SysFont("Arial", 28, bold=True)
-font = pygame.font.SysFont("Arial", 23)
-button_font = pygame.font.SysFont("Arial", 25, bold=True)
-legend_font = pygame.font.SysFont("Arial", 23, bold=True)
-legend_small_font = pygame.font.SysFont("Arial", 20)
-message_font = pygame.font.SysFont("Arial", 25, bold=True)
-
-WIDTH = 1000
-HEIGHT = 700
-
-screen = pygame.display.set_mode((WIDTH, HEIGHT))
-
-ROWS = 5
-COLS = 5
-
-CELL_SIZE = 600 // COLS
-maze = [
-    ["S", 0, 1, 0, 0],
-    [1, 0, 1, 0, 1],
-    [0, 0, 0, 0, 0],
-    [0, 1, 1, 1, 0],
-    [0, 0, 0, 0, "G"]
-]
-
-bfs_path = []
-dfs_path = []
-bfs_visited = 0
-dfs_visited = 0
-bfs_time = 0
-dfs_time = 0
-current_algorithm = ""
-
-def validate_maze(maze):
-    if len(maze) != ROWS:
-        raise ValueError("Maze rows do not match ROWS")
-
-    for row in maze:
-        if len(row) != COLS:
-            raise ValueError("Maze columns do not match COLS")
-
-
-validate_maze(maze)
-
-start = None
-goal = None
-
-for row in range(ROWS):
-    for col in range(COLS):
-
-        if maze[row][col] == "S":
-            start = (row, col)
-
-        elif maze[row][col] == "G":
-            goal = (row, col)
-
-pygame.display.set_caption("AI Maze Solver")
-bfs_button = pygame.Rect(660, 450, 140, 50)
-dfs_button = pygame.Rect(820, 450, 140, 50)
-
-def draw_grid():
-
-    for row in range(ROWS):
-
-        for col in range(COLS):
-
-            x = col * CELL_SIZE
-            y = 50 + row * CELL_SIZE
-
-            cell = maze[row][col]
-
-            if cell == 1:
-                color = (0, 0, 0)
-
-            elif cell == "S":
-                color = (0, 255, 0)
-
-            elif cell == "G":
-                color = (255, 0, 0)
-
-            elif (row, col) in bfs_path:
-                color = (0, 0, 255)
-            
-            elif (row, col) in dfs_path:
-                color = (255, 140, 0)
-            
-            else:
-                color = (255, 255, 255)
-
-            pygame.draw.rect(
-                screen,
-                color,
-                (x, y, CELL_SIZE, CELL_SIZE)
-            )
-
-            pygame.draw.rect(
-                screen,
-                (100, 100, 100),
-                (x, y, CELL_SIZE, CELL_SIZE),
-                1
-            )
-
-def run_bfs():
-    global bfs_path, dfs_path, bfs_visited, bfs_time, current_algorithm
-
-    dfs_path = []
-    
-    start_time = time.perf_counter()
-    bfs_path, bfs_visited = bfs(maze, start, goal)
-    end_time = time.perf_counter()
-    
-    execution_time = (end_time - start_time) * 1000
-    bfs_time = execution_time
-    current_algorithm = "BFS"
-    
-    print("BFS Execution Time:", execution_time, "ms")
-    
-    print("BFS Path:", bfs_path)
-    print("BFS Visited:", bfs_visited)
-
-def run_dfs():
-    global bfs_path, dfs_path, dfs_visited, dfs_time, current_algorithm
-
-    bfs_path = []
-    
-    start_time = time.perf_counter()
-    dfs_path, dfs_visited = dfs(maze, start, goal)
-    end_time = time.perf_counter()
-
-    execution_time = (end_time - start_time) * 1000
-    dfs_time = execution_time
-    current_algorithm = "DFS"
-    
-    print("DFS Execution Time:", execution_time, "ms")
-    
-    print("DFS Path:", dfs_path)
-    print("DFS Visited:", dfs_visited)
-
-def draw_button():
-
-    mouse_pos = pygame.mouse.get_pos()
-
-    if bfs_button.collidepoint(mouse_pos):
-        button_color = (59, 130, 246)
-    else:
-        button_color = (37, 99, 235)
-
-    pygame.draw.rect(
-        screen,
-        button_color,
-        bfs_button,
-        border_radius=12
-    )
-
-    text = button_font.render("Run BFS", True, (255, 255, 255))
-
-    text_rect = text.get_rect(center=bfs_button.center)
-
-    screen.blit(text, text_rect)
-
-def draw_dfs_button():
-
-    mouse_pos = pygame.mouse.get_pos()
-
-    if dfs_button.collidepoint(mouse_pos):
-        button_color = (251, 146, 60)
-    else:
-        button_color = (234, 88, 12)
-
-    pygame.draw.rect(
-        screen,
-        button_color,
-        dfs_button,
-        border_radius=12
-    )
-
-    text = button_font.render("Run DFS", True, (255, 255, 255))
-
-    text_rect = text.get_rect(center=dfs_button.center)
-
-    screen.blit(text, text_rect)
-
-def draw_statistics():
-
-    title = stats_title_font.render("ALGORITHM STATISTICS", True, (56, 189, 248))
-    screen.blit(title, (665, 175))
-    
-    if current_algorithm == "BFS":
-        algorithm_time = bfs_time
-        visited = bfs_visited
-        path_length = len(bfs_path) - 1 if bfs_path else 0
-
-    elif current_algorithm == "DFS":
-        algorithm_time = dfs_time
-        visited = dfs_visited
-        path_length = len(dfs_path) - 1 if dfs_path else 0
-
-    else:
-        return
-    
-    if (current_algorithm == "BFS" and not bfs_path) or (current_algorithm == "DFS" and not dfs_path):
-
-        message = message_font.render (
-            "No Path Found!",
-            True,
-            (239, 68, 68)
-        )
-
-        screen.blit(message, (665, 235))
-        return
-    
-    
-        
-    status_color = (
-            (34, 197, 94) if current_algorithm == "BFS"
-            else (249, 115, 22) if current_algorithm == "DFS"
-            else (148, 163, 184)
-            )
-    
-    pygame.draw.circle (
-            screen,
-            status_color,
-            (960, 190),
-            7
-        )
-    
-    stats = [
-        f"Algorithm: {current_algorithm}",
-        f"Path Length: {path_length}",
-        f"Visited Nodes: {visited}",
-        f"Execution Time: {algorithm_time:.4f} ms"
-    ]
-
-    colors = [
-    (56, 189, 248),
-    (34, 197, 94),
-    (251, 191, 36),
-    (226, 232, 240)
-]
-
-    for i, line in enumerate(stats):
-
-        card = pygame.Rect(660, 225 + i * 55, 300, 45)
-
-        pygame.draw.rect(
-            screen,
-            (51, 65, 85),
-            card,
-            border_radius=10
-        )
-
-        text = font.render(line, True, colors[i])
-        screen.blit(text, (675, 235 + i * 55))
-
-def draw_title():
-
-    title = title_font.render("AI MAZE SOLVER", True, (248, 250, 252))
-
-    screen.blit(title, (650, 100))
-
-def draw_legend():
-
-    title = legend_font.render("COLOR LEGEND", True, (248, 250, 252))
-    screen.blit(title, (650, 520))
-
-    legend_items = [
-        ("Start", (0, 255, 0)),
-        ("Goal", (255, 0, 0)),
-        ("Wall", (0, 0, 0)),
-        ("BFS Path", (0, 0, 255)),
-        ("DFS Path", (255, 140, 0))
-    ]
-
-    positions = [
-        (650, 555),
-        (820, 555),
-        (650, 590),
-        (820, 590),
-        (650, 625)
-    ]
-
-    for i, item in enumerate(legend_items):
-
-        name, color = item
-        x, y = positions[i]
-
-        pygame.draw.rect(screen, color, (x, y, 20, 20))
-
-        text = legend_small_font.render(name, True, (226, 232, 240))
-
-        screen.blit(text, (x + 30, y))
-
-def draw_panel():
-
-    pygame.draw.rect(
-        screen,
-        (30, 41, 59),
-        (640, 50, 340, 620),
-        border_radius=20
-    )
-
-clock = pygame.time.Clock()
-running = True
-
-while running:
-
-    for event in pygame.event.get():
-
-        if event.type == pygame.QUIT:
-            running = False
-
-        if event.type == pygame.MOUSEBUTTONDOWN:
-
-            if bfs_button.collidepoint(event.pos):
-                run_bfs()
-            
-            elif dfs_button.collidepoint(event.pos):
-                run_dfs()    
-                
-    screen.fill((15, 23, 42))
-    
-    draw_panel()
-    draw_grid()
-    draw_button()
-    draw_dfs_button()
-    draw_statistics()
-    draw_title()
-    draw_legend()
-    pygame.display.update()
-    clock.tick(60)
-    
-pygame.quit()
+import pygame
+
+from algorithms.search import search
+from maze import generate
+
+WIDTH, HEIGHT, BOARD = 1000, 700, 600
+SIZES = [11, 21, 31, 41]
+SPEEDS = [1, 3, 8, 20]
+ALGORITHMS = [("bfs", "BFS", (37, 99, 235)), ("dfs", "DFS", (234, 88, 12)),
+              ("greedy", "Greedy", (147, 51, 234)), ("astar", "A*", (13, 148, 136))]
+TEXT, MUTED, GOLD = (241, 245, 249), (148, 163, 184), (250, 204, 21)
+
+
+class App:
+    def __init__(self):
+        pygame.init()
+        pygame.display.set_caption("AI Maze Solver")
+        self.screen = pygame.display.set_mode((WIDTH, HEIGHT))
+        self.big = pygame.font.SysFont("Arial", 38, bold=True)
+        self.font = pygame.font.SysFont("Arial", 20)
+        self.buttons = [(pygame.Rect(660 + (i % 2) * 160, 120 + (i // 2) * 55, 140, 45), a)
+                        for i, a in enumerate(ALGORITHMS)]
+        self.size_index, self.speed_index = 1, 1
+        self.painting = None
+        self.new_maze()
+
+    def new_maze(self):
+        self.size = SIZES[self.size_index]
+        self.grid = generate(self.size)
+        self.start, self.goal = (1, 1), (self.size - 2, self.size - 2)
+        self.clear()
+
+    def clear(self):
+        self.results = {}
+        self.current = None
+        self.path, self.explored = [], []
+        self.shown, self.walker = 0, 0.0
+
+    def run(self, key):
+        began = time.perf_counter()
+        self.path, self.explored = search(self.grid, self.start, self.goal, key)
+        ms = (time.perf_counter() - began) * 1000
+        self.results[key] = (len(self.path) - 1 if self.path else None,
+                             len(self.explored), ms)
+        self.current, self.shown, self.walker = key, 0, 0.0
+
+    def cell_at(self, pos):
+        step = BOARD / self.size
+        col, row = int(pos[0] // step), int((pos[1] - 50) // step)
+        if 0 <= row < self.size and 0 <= col < self.size:
+            return row, col
+        return None
+
+    def paint(self, pos):
+        cell = self.cell_at(pos)
+        if cell and cell not in (self.start, self.goal):
+            r, c = cell
+            if self.grid[r][c] != self.painting:
+                self.grid[r][c] = self.painting
+                self.clear()
+
+    def handle(self, event):
+        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            for rect, (key, _, _) in self.buttons:
+                if rect.collidepoint(event.pos):
+                    self.run(key)
+                    return
+            cell = self.cell_at(event.pos)
+            if cell:
+                self.painting = 0 if self.grid[cell[0]][cell[1]] == 1 else 1
+                self.paint(event.pos)
+        elif event.type == pygame.MOUSEBUTTONUP:
+            self.painting = None
+        elif event.type == pygame.MOUSEMOTION and self.painting is not None:
+            self.paint(event.pos)
+        elif event.type == pygame.KEYDOWN:
+            self.key(event.key)
+
+    def key(self, key):
+        cell = self.cell_at(pygame.mouse.get_pos())
+        if key == pygame.K_r:
+            self.new_maze()
+        elif key in (pygame.K_LEFTBRACKET, pygame.K_RIGHTBRACKET):
+            change = 1 if key == pygame.K_RIGHTBRACKET else -1
+            self.size_index = max(0, min(len(SIZES) - 1, self.size_index + change))
+            self.new_maze()
+        elif key in (pygame.K_UP, pygame.K_DOWN):
+            change = 1 if key == pygame.K_UP else -1
+            self.speed_index = max(0, min(len(SPEEDS) - 1, self.speed_index + change))
+        elif key == pygame.K_c:
+            for name, _, _ in ALGORITHMS:
+                self.run(name)
+        elif key == pygame.K_s and cell and cell != self.goal:
+            self.start = cell
+            self.grid[cell[0]][cell[1]] = 0
+            self.clear()
+        elif key == pygame.K_g and cell and cell != self.start:
+            self.goal = cell
+            self.grid[cell[0]][cell[1]] = 0
+            self.clear()
+
+    def update(self):
+        if self.shown < len(self.explored):
+            self.shown = min(len(self.explored), self.shown + SPEEDS[self.speed_index])
+        elif self.path:
+            self.walker = min(len(self.path) - 1, self.walker + 0.25)
+
+    def text(self, value, pos, color=TEXT, font=None):
+        self.screen.blit((font or self.font).render(value, True, color), pos)
+
+    def rect_for(self, cell):
+        step = BOARD / self.size
+        r, c = cell
+        x, y = round(c * step), round(r * step)
+        return pygame.Rect(x, 50 + y, round((c + 1) * step) - x, round((r + 1) * step) - y)
+
+    def draw(self):
+        self.screen.fill((15, 23, 42))
+        seen = set(self.explored[:self.shown])
+        done = self.shown == len(self.explored)
+        route = set(self.path) if done else set()
+        for r in range(self.size):
+            for c in range(self.size):
+                cell = (r, c)
+                color = (30, 41, 59) if self.grid[r][c] == 1 else (241, 245, 249)
+                if cell in seen:
+                    color = (186, 230, 253)
+                if cell in route:
+                    color = GOLD
+                if cell == self.start:
+                    color = (34, 197, 94)
+                if cell == self.goal:
+                    color = (239, 68, 68)
+                pygame.draw.rect(self.screen, color, self.rect_for(cell))
+
+        if done and self.path:
+            i = int(self.walker)
+            a = self.rect_for(self.path[i]).center
+            b = self.rect_for(self.path[min(i + 1, len(self.path) - 1)]).center
+            t = self.walker - i
+            pos = (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+            pygame.draw.circle(self.screen, (124, 58, 237), pos, BOARD / self.size * 0.4)
+
+        self.text("AI MAZE SOLVER", (640, 55), font=self.big)
+        for rect, (key, label, color) in self.buttons:
+            pygame.draw.rect(self.screen, color, rect, border_radius=10)
+            if key == self.current:
+                pygame.draw.rect(self.screen, TEXT, rect, 3, border_radius=10)
+            image = self.font.render("Run " + label, True, TEXT)
+            self.screen.blit(image, image.get_rect(center=rect.center))
+
+        for x, head in zip((650, 740, 820, 910), ("Algo", "Path", "Explored", "ms")):
+            self.text(head, (x, 250), MUTED)
+        for i, (key, label, _) in enumerate(ALGORITHMS):
+            y = 282 + i * 30
+            self.text(label, (650, y), GOLD if key == self.current else TEXT)
+            if key in self.results:
+                length, explored, ms = self.results[key]
+                self.text("none" if length is None else str(length), (740, y))
+                self.text(str(explored), (820, y))
+                self.text(f"{ms:.2f}", (910, y))
+        if self.current and done and not self.path:
+            self.text("No path found!", (650, 410), (248, 113, 113))
+
+        help_lines = ["Click / drag: draw or erase walls",
+                      "S / G: move start / goal to mouse",
+                      "C: compare all    R: new maze",
+                      f"[ ]: maze size ({self.size} x {self.size})",
+                      f"Up / Down: speed ({self.speed_index + 1} of {len(SPEEDS)})"]
+        for i, line in enumerate(help_lines):
+            self.text(line, (650, 470 + i * 32), MUTED)
+        pygame.display.flip()
+
+    def loop(self):
+        clock = pygame.time.Clock()
+        while True:
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    pygame.quit()
+                    return
+                self.handle(event)
+            self.update()
+            self.draw()
+            clock.tick(60)
+
+
+if __name__ == "__main__":
+    App().loop()

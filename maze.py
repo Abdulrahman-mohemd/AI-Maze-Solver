@@ -2,7 +2,6 @@ import random
 
 
 def generate(size, loops=0.08, rng=random):
-    """Recursive-backtracker maze (size must be odd), plus a few loops."""
     grid = [[1] * size for _ in range(size)]
     grid[1][1] = 0
     stack = [(1, 1)]
@@ -19,7 +18,6 @@ def generate(size, loops=0.08, rng=random):
         grid[r + dr][c + dc] = 0
         stack.append((r + dr, c + dc))
 
-    # Knock out some walls so there is more than one route to compare.
     for r in range(1, size - 1):
         for c in range(1, size - 1):
             if (r + c) % 2 == 1 and grid[r][c] == 1 and rng.random() < loops:

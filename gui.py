@@ -7,7 +7,7 @@ from maze import generate
 
 WIDTH, HEIGHT, BOARD = 1000, 700, 600
 SIZES = [11, 21, 31, 41]
-SPEEDS = [1, 3, 8, 20]  # explored cells per frame
+SPEEDS = [1, 3, 8, 20]
 ALGORITHMS = [("bfs", "BFS", (37, 99, 235)), ("dfs", "DFS", (234, 88, 12)),
               ("greedy", "Greedy", (147, 51, 234)), ("astar", "A*", (13, 148, 136))]
 TEXT, MUTED, GOLD = (241, 245, 249), (148, 163, 184), (250, 204, 21)
@@ -33,7 +33,6 @@ class App:
         self.clear()
 
     def clear(self):
-        """Forget results; needed whenever the maze changes."""
         self.results = {}
         self.current = None
         self.path, self.explored = [], []
@@ -136,7 +135,7 @@ class App:
                     color = (239, 68, 68)
                 pygame.draw.rect(self.screen, color, self.rect_for(cell))
 
-        if done and self.path:  # the character, sliding between cells
+        if done and self.path:
             i = int(self.walker)
             a = self.rect_for(self.path[i]).center
             b = self.rect_for(self.path[min(i + 1, len(self.path) - 1)]).center

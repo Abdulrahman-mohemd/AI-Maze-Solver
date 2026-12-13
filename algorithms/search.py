@@ -1,4 +1,3 @@
-"""One search loop shared by BFS, DFS, Greedy and A*."""
 from collections import deque
 from heapq import heappush, heappop
 from itertools import count
@@ -17,7 +16,7 @@ def search(maze, start, goal, strategy):
     if not is_valid(maze, *start) or not is_valid(maze, *goal):
         return [], []
 
-    def h(cell):  # Manhattan distance to the goal
+    def h(cell):
         return abs(cell[0] - goal[0]) + abs(cell[1] - goal[1])
 
     tie = count()

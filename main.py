@@ -1,4 +1,3 @@
-"""Command-line comparison of all algorithms on one random maze."""
 from algorithms.search import search
 from maze import generate
 
